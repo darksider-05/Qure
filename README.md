@@ -46,24 +46,16 @@ The goal is to reduce the distance between having something in mind and getting 
 - Minimal required fields.
 - Meaningful optional properties.
 - Straightforward task creation.
-- Flexible ordering.
+- Flexible ordering and organization.
 - An interface that prioritizes getting things done.
 
 Every interaction should have a reason to exist.
 
 ## A Growing Ecosystem
 
-Qure is designed with its own data formats in mind.
+Qure is designed around independent organizational structures that can come together to form larger plans.
 
-| Format | Purpose |
-|---|---|
-| `.q` | Individual queues |
-| `.bq` | Bundles of queues |
-| `.rq` | Stack-based structures |
-
-These formats are intended to make Qure's organizational structures portable and independent of any particular interface.
-
-The goal is to make your plans something you own, organize, and carry with you.
+The intention is to keep things flexible without making them complicated. Small plans should remain simple, while larger ones should have room to grow.
 
 ## The Philosophy
 

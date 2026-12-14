@@ -1,4 +1,4 @@
-const appVersion = 1;
+const modelVersion = 1;
 
 enum TaskStatus { incomplete, complete }
 

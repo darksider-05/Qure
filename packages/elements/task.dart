@@ -2,12 +2,13 @@ import 'package:uuid/uuid.dart';
 import '../globals.dart';
 
 class Task {
-  final int version = appVersion;
-  final _id = tUID();
+  final int _version;
+  int get version => _version;
+  final String _id;
   String get id => _id;
 
-  final DateTime _created = DateTime.now().toUtc();
-  late DateTime _modified = _created;
+  final DateTime _created;
+  DateTime _modified;
 
   DateTime get created => _created;
   DateTime get modified => _modified;
@@ -27,12 +28,24 @@ class Task {
     String description = "",
     int priority = 0,
     TaskStatus status = TaskStatus.incomplete,
-  }) : _priority = priority,
-       _description = description,
+    String? created,
+    String? modified,
+    String? id,
+    int? version,
+  }) : _description = description,
        _name = name,
-       _status = status {
-    _priority = (_priority > 15 || _priority < 0) ? 0 : _priority;
-  }
+       _status = status,
+       _id = id ?? tUID(),
+       _version = version ?? modelVersion,
+       _created = created != null
+           ? DateTime.parse(created).toUtc()
+           : DateTime.now().toUtc(),
+       _modified = modified != null
+           ? DateTime.parse(modified).toUtc()
+           : created != null
+           ? DateTime.parse(created).toUtc()
+           : DateTime.now().toUtc(),
+       _priority = (priority > 15 || priority < 0) ? 0 : priority;
 
   void update({
     required String name,
@@ -49,4 +62,4 @@ class Task {
   }
 }
 
-String tUID() => const Uuid().v4();
+String tUID() => "t${const Uuid().v4()}";
