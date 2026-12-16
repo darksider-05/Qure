@@ -72,6 +72,33 @@ class Collection {
     return null;
   }
 
+  Map<String, dynamic> toMap() {
+    return {
+      'id': _id,
+      'version': _version,
+      'title': _title,
+      'description': _description,
+      'reverse': _reverse,
+      'tasks': _tasks.map((task) => task.id).toList(),
+    };
+  }
+
+  factory Collection.fromMap(
+    Map<String, dynamic> map,
+    Map<String, Task> availableTasks,
+  ) {
+    final taskIds = List<String>.from(map['tasks'] ?? []);
+
+    return Collection(
+      id: map['id'],
+      version: map['version'] ?? modelVersion,
+      title: map['title'] ?? '',
+      description: map['description'] ?? '',
+      reverse: map['reverse'] ?? false,
+      tasks: taskIds.map((id) => availableTasks[id]).whereType<Task>().toList(),
+    );
+  }
+
   void addTask(Task task) => _tasks.add(task);
   void removeTask(String id) => _tasks.removeWhere((task) => task.id == id);
 
