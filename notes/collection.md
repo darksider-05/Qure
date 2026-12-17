@@ -1,6 +1,7 @@
 # Collection Model
 
 ## Purpose
+
 A `Collection` manages a group of `Task` objects, their metadata, and how they are presented to the user.
 
 It also serves as an independent storage unit with its own identity and model version.
@@ -11,7 +12,7 @@ It also serves as an independent storage unit with its own identity and model ve
 |---|---|
 | `_version` | Identifies the collection's data model version. |
 | `_id` | Unique collection identifier, prefixed with `c`. |
-| `_tasks` | Private list containing the collection's tasks. |
+| `_tasks` | Private list containing references to Task objects. |
 | `_reverse` | Controls the global ordering direction. |
 | `_title` | Collection title. |
 | `_description` | Collection description. |
@@ -19,7 +20,7 @@ It also serves as an independent storage unit with its own identity and model ve
 ## Identity and Versioning
 
 - Collection IDs are generated using UUID v4 with a `c` prefix.
-- IDs can be provided explicitly during construction, particularly during deserialization.
+- IDs can be provided explicitly during construction.
 - The collection version defaults to `modelVersion`.
 - The version is immutable after construction.
 
@@ -60,22 +61,28 @@ Queue and stack represent presentation order, not different storage mechanisms.
 4. Sorting direction must remain consistent across all sorting criteria.
 5. `orderedTasks()` creates a new list but retains references to the original Task objects.
 
+## Derived Properties
+
+| Property | Description |
+|---|---|
+| `type` | Current queue/stack behavior. |
+| `length` | Number of contained tasks. |
+| `isEmpty` | Whether the collection contains no tasks. |
+| `isNotEmpty` | Whether the collection contains tasks. |
+| `priority` | Sum of all contained task priorities. |
+| `created` | Earliest creation date among contained tasks. |
+| `modified` | Latest modification date among contained tasks. |
+
+These properties are calculated dynamically rather than stored separately.
+
 ## Task Management
 
-- `addTask(Task task)`: Adds a task to the collection.
+- `addTask(Task task)`: Adds a task reference.
 - `removeTask(String id)`: Removes a task by ID.
 - `taskById(String id)`: Retrieves a task by ID, or returns `null` if not found.
 - `orderedTasks({SortOrder? order})`: Returns tasks in the requested order.
 
-### Copying Behavior
-
-The collection uses shallow copying where necessary.
-
-- Constructor: Creates a new list containing the supplied task references.
-- `orderedTasks()`: Creates a new list containing the same task references.
-- Individual Task objects are not duplicated.
-
-This means changes to a Task object are reflected wherever that same reference is used, while list operations on returned lists do not modify the collection's internal list.
+The collection maintains references to existing Task instances rather than creating independent copies.
 
 ## Metadata Management
 
@@ -83,15 +90,39 @@ This means changes to a Task object are reflected wherever that same reference i
 
 The following properties are exposed:
 
+- `id`
+- `version`
 - `title`
 - `description`
-- `type`
-- `length`
-- `isEmpty`
-- `isNotEmpty`
-- `totalPriority`
 
-`totalPriority` is calculated dynamically from the priorities of all contained tasks.
+## Serialization
+
+### toMap()
+
+Serializes the collection into a `Map<String, dynamic>` containing:
+
+| Key | Value |
+|---|---|
+| `id` | Collection identifier. |
+| `version` | Collection model version. |
+| `title` | Collection title. |
+| `description` | Collection description. |
+| `reverse` | Current ordering direction. |
+| `tasks` | List of contained Task IDs. |
+
+Task objects are not embedded in the serialized collection. Only their IDs are stored.
+
+### fromMap()
+
+Reconstructs a Collection using:
+
+1. The serialized collection metadata.
+2. The stored Task IDs.
+3. An externally supplied `Map<String, Task>` containing available Task instances.
+
+Task IDs are resolved against the supplied map. Missing IDs are ignored.
+
+This approach allows multiple collections to reference the same Task instances without duplicating their data.
 
 ## Design Principles
 
@@ -99,5 +130,6 @@ The following properties are exposed:
 2. Queue and stack are presentation behaviors.
 3. Sorting must not mutate the underlying task list.
 4. Shallow copying is sufficient for list isolation.
-5. Model versions must support future storage migrations.
-6. Derived properties should be calculated rather than redundantly stored.
+5. Tasks are stored independently and referenced by ID during serialization.
+6. Model versions must support future storage migrations.
+7. Derived properties should be calculated rather than redundantly stored.

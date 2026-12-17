@@ -14,11 +14,11 @@ class Collection {
   String _description;
 
   Collection({
-    required bool reverse,
+    bool reverse = false,
     String? id,
     int version = modelVersion,
-    String title = "",
-    String description = "",
+    required String title,
+    required String description,
     List<Task>? tasks,
   }) : _reverse = reverse,
        _version = version,
@@ -35,6 +35,23 @@ class Collection {
   int get length => _tasks.length;
   bool get isEmpty => _tasks.isEmpty;
   bool get isNotEmpty => _tasks.isNotEmpty;
+  int get priority => _tasks.fold(0, (prev, task) => prev + task.priority);
+
+  DateTime get created {
+    if (_tasks.isEmpty) return DateTime.now();
+
+    return _tasks
+        .map((task) => task.created)
+        .reduce((a, b) => a.isBefore(b) ? a : b);
+  }
+
+  DateTime get modified {
+    if (_tasks.isEmpty) return DateTime(0);
+
+    return _tasks
+        .map((task) => task.modified)
+        .reduce((a, b) => a.isAfter(b) ? a : b);
+  }
 
   List<Task> orderedTasks({SortOrder? order}) {
     final List<Task> result = List<Task>.of(_tasks);
@@ -101,8 +118,6 @@ class Collection {
 
   void addTask(Task task) => _tasks.add(task);
   void removeTask(String id) => _tasks.removeWhere((task) => task.id == id);
-
-  int get totalPriority => _tasks.fold(0, (sum, task) => sum + task.priority);
 }
 
 String cUID() => "c${const Uuid().v4()}";

@@ -4,4 +4,6 @@ enum TaskStatus { incomplete, complete }
 
 enum CollectionType { queue, stack }
 
+enum BatchType { queue, stack }
+
 enum SortOrder { nameAlpha, created, modified, priority }
