@@ -73,6 +73,14 @@ class Collection {
     return result;
   }
 
+  List<Task> query(String query) {
+    if (query.isEmpty) return [];
+    final normalizedQuery = query.trim().toLowerCase();
+    return _tasks
+        .where((task) => task.name.toLowerCase().contains(normalizedQuery))
+        .toList();
+  }
+
   void toggleType() {
     _reverse = !_reverse;
   }

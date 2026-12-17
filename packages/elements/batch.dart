@@ -1,25 +1,36 @@
+import 'package:uuid/uuid.dart';
+
 import '../globals.dart';
 import 'collection.dart';
 
 class Batch {
   Batch({
     required String title,
+    List<Collection>? collections,
+    String? id,
     int version = modelVersion,
-    required List<Collection> collections,
     bool reverse = false,
   }) : _version = version,
        _title = title,
-       _collections = List<Collection>.of(collections),
+       _collections = collections == null
+           ? []
+           : List<Collection>.of(collections),
+       _id = id ?? bUID(),
        _reverse = reverse;
 
   final int _version;
-  bool _reverse;
   int get version => _version;
+
+  bool _reverse;
+  BatchType get type => _reverse ? BatchType.stack : BatchType.queue;
+
   final List<Collection> _collections;
 
   String _title;
   String get title => _title;
-  BatchType get type => _reverse ? BatchType.stack : BatchType.queue;
+
+  final String _id;
+  String get id => _id;
 
   List<Collection> orderedCollections({SortOrder? order}) {
     final List<Collection> result = List<Collection>.of(_collections);
@@ -39,6 +50,17 @@ class Batch {
     }
     if (_reverse) return result.reversed.toList();
     return result;
+  }
+
+  List<Collection> query(String query) {
+    if (query.isEmpty) return [];
+    final normalizedQuery = query.trim().toLowerCase();
+    return _collections
+        .where(
+          (collection) =>
+              collection.title.toLowerCase().contains(normalizedQuery),
+        )
+        .toList();
   }
 
   void rename(String s) {
@@ -61,6 +83,7 @@ class Batch {
       'version': _version,
       'reverse': _reverse,
       'title': _title,
+      'id': _id,
       'collections': _collections.map((c) => c.id).toList(),
     };
   }
@@ -73,7 +96,8 @@ class Batch {
 
     return Batch(
       title: map['title'] ?? '',
-      version: map['version'] ?? modelVersion,
+      version: map['version'],
+      id: map['id'],
       reverse: map['reverse'] ?? false,
       collections: collectionIds
           .map((id) => availableCollections[id])
@@ -89,3 +113,5 @@ class Batch {
   void removeCollection(String id) =>
       _collections.removeWhere((collection) => collection.id == id);
 }
+
+String bUID() => "b${const Uuid().v4()}";
